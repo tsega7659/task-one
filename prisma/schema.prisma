@@ -1,0 +1,68 @@
+
+generator client {
+  provider = "prisma-client"
+  output = "../node_modules/@prisma/client/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://postgres:tsega7659@localhost:5433/textextractor?schema=public"
+}
+
+enum Role {
+  ADMIN
+  STUDENT
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+  role     Role   @default(STUDENT)
+  results  Result[]
+  answers  Answer[]
+
+  @@map("users")
+}
+
+model Subject {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  questions Question[]
+
+  @@map("subjects")
+}
+
+model Question {
+  id         Int      @id @default(autoincrement())
+  text       String
+  options    String[] // JSON array of options
+  correct    Int      // Index of correct option
+  subjectId  Int
+  subject    Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  answers    Answer[]
+
+  @@map("questions")
+}
+
+model Answer {
+  id         Int      @id @default(autoincrement())
+  questionId Int
+  userId     Int
+  selected   Int      // Selected option index
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, userId])
+  @@map("answers")
+}
+
+model Result {
+  id     Int  @id @default(autoincrement())
+  userId Int
+  score  Int
+  total  Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("results")
+}
